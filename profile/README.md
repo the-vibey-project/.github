@@ -1,21 +1,21 @@
-# The Vibey Project
+# The vibey project
 
-**Vibey is a free, open-source (MIT) orchestrator for AI coding agents: it interviews you
-until the spec is sharp, builds the software unattended across a pool of engines,
-reviews it with you, and records every decision in an append-only PostgreSQL ledger,
-running on a local model on your own machine by default.**
+**vibey is a free and open-source (MIT) AI principal software engineer: a copilot for your
+Claude Code or Codex session that takes work from the first question to reviewed code, with
+engineering discipline instead of AI slop.**
 
 [![Latest vibey-engine release on PyPI](https://img.shields.io/pypi/v/vibey-engine?label=vibey-engine)](https://pypi.org/project/vibey-engine/)
 [![Python versions supported by vibey-engine](https://img.shields.io/pypi/pyversions/vibey-engine)](https://pypi.org/project/vibey-engine/)
 [![Result of the latest CI run on vibey's develop branch](https://github.com/the-vibey-project/vibey/actions/workflows/ci.yml/badge.svg?branch=develop)](https://github.com/the-vibey-project/vibey/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-yellow.svg)](https://github.com/the-vibey-project/vibey/blob/develop/LICENSE)
 
-You've used an AI coding agent. Then you babysat it: re-prompting when it lost the
-thread, re-explaining everything after a crash, watching a run die at 2am because one
-vendor's credits ran out. **Vibey does the babysitting.** It brings you back only for
-the decisions that are yours, and it keeps going without you for everything else.
+AI coding agents write code fast. Shipping it well still takes an engineer: someone to pin
+down the requirement, check the result, and pick the work back up after a crash or when one
+vendor's credits run out at 2am. **vibey does that part.** It questions you until the
+specification is testable, plans the work, builds each piece in its own git worktree, runs
+the checks, repairs what fails, and brings the result back for your decision.
 
-It is for developers who want that on their own hardware, with a record they can read.
+It works beside Claude Code and Codex and drives them. It does not replace them.
 
 **[Try it](#try-it)** · [Start contributing](#start-contributing) ·
 [Read the paper](https://the-vibey-project.github.io/vibey/main/paper/) ·
@@ -23,17 +23,24 @@ It is for developers who want that on their own hardware, with a record they can
 
 ## How does it work?
 
-You describe what you want. Vibey runs it through six phases, and the ones in bold talk
-to you:
+You say what you want from the session you already use, or from the command line. vibey
+takes it through six phases, and the ones in bold talk to you:
 
 **① Design** → ② Build ⇄ **③ Review** → then, only if you opt in, **④ Deploy design** →
 ⑤ Deploy execute → **⑥ Deploy review**
 
 An optional visual-design stage can sit between design and build. Declining deployment
-is a successful finish, not a failure. Build and deploy-execute run unattended and hand
-work between engines as capacity comes and goes.
+is a successful finish, not a failure. Build and deploy-execute run unattended. Finished
+work lands on an integration branch; vibey does not merge it into your main branch.
 
 ## Why trust it with your repository?
+
+**Nothing is built until "done" is written down.** The design interview ends in a
+specification with testable acceptance criteria, and you accept it before any code is
+written. Each work item is then judged by the commands that verify it, not by an agent
+saying it is finished, and the checks run again once the pieces are integrated.
+<br>Evidence: [phase protocols](https://github.com/the-vibey-project/vibey/blob/develop/docs/plans/phase-protocols.md)
+· [the verify step](https://github.com/the-vibey-project/vibey/blob/develop/src/vibey/application/engine/services/build_verify_handler.py)
 
 **Nothing is lost when an agent dies or runs dry.** Work lives in a durable queue and a
 PostgreSQL ledger, never inside one vendor's chat session. When an engine runs out of
@@ -63,16 +70,17 @@ creates no client secrets, and treats any new role assignment as a human gate.
 · [ADR-0014](https://github.com/the-vibey-project/vibey/blob/develop/docs/architecture/decisions/0014-optional-visual-design-and-deployment-opt-in.md)
 · [ADR-0013's safety model](https://github.com/the-vibey-project/vibey/blob/develop/docs/architecture/decisions/0013-deployment-is-a-three-phase-stage-set.md#safety-model)
 
-**It runs on your machine.** The default engine is GPT-OSS 20B, served by Ollama on your
-own hardware. Local engines are tried before any paid one, local turns are recorded at
-$0, and there is no cloud control plane to trust with your working tree.
-<br>Evidence: [ADR-0038](https://github.com/the-vibey-project/vibey/blob/develop/docs/architecture/decisions/0038-local-engines-are-preferred-first.md)
-· [ADR-0064](https://github.com/the-vibey-project/vibey/blob/develop/docs/architecture/decisions/0064-gptossloop-is-the-sovereign-engine.md)
-· [paper: the sovereign driver](https://the-vibey-project.github.io/vibey/main/paper/#the-sovereign-driver-and-local-fit)
+**It can run on your own machine.** The default engine is the Claude Code CLI, which sends
+code to a cloud model. Switch on the local engine, GPT-OSS 20B served by Ollama, and every
+model call can stay on your hardware; vibey then tries it before any paid engine. There is
+no cloud control plane to trust with your working tree either way.
+<br>Evidence: [ADR-0107](https://github.com/the-vibey-project/vibey/blob/develop/docs/architecture/decisions/0107-claude-code-cli-is-the-default-engine.md)
+· [ADR-0038](https://github.com/the-vibey-project/vibey/blob/develop/docs/architecture/decisions/0038-local-engines-are-preferred-first.md)
+· [run agents on your own hardware](https://github.com/the-vibey-project/vibey/blob/develop/docs/guides/outcomes/run-agents-on-your-own-hardware.md)
 
-**Its gates are checks, not promises.** Each of the four architectural layers holds a
-100% branch-coverage floor as its own CI gate. Every commit carries a provenance trailer
-that CI verifies. Releases reach PyPI through trusted publishing, so no upload token is
+**Its gates are checks, not promises.** Every architectural layer except the terminal
+interface holds a 100% branch-coverage floor as its own CI gate. Every commit carries a
+provenance trailer that CI verifies. Releases reach PyPI through trusted publishing, so no upload token is
 stored anywhere. Each engine process starts from an allow-listed environment, so the
 database DSN and other services' secrets never reach it.
 <br>Evidence: [ADR-0023](https://github.com/the-vibey-project/vibey/blob/develop/docs/architecture/decisions/0023-four-layers-four-floors.md)
@@ -80,57 +88,54 @@ database DSN and other services' secrets never reach it.
 · [the release workflow](https://github.com/the-vibey-project/vibey/blob/develop/.github/workflows/vibey-engine.yml)
 · [paper: what an engine may see](https://the-vibey-project.github.io/vibey/main/paper/#what-an-engine-may-see)
 
-## Who is Vibey for?
+## Who is vibey for?
 
 Six kinds of reader, in this order, set down as
 [sub-doctrine 2.c](https://github.com/the-vibey-project/vibey/blob/develop/docs/architecture/decisions/0087-the-six-audiences-in-order.md).
 A later audience adds to what an earlier one has and never displaces it.
 
-1. **Open-source developers**, who might use Vibey and then build it. Start at
-   [Start contributing](#start-contributing).
-2. **Non-profits** and other small mission-driven teams. They can
-   [cap what agents spend](https://github.com/the-vibey-project/vibey/blob/develop/docs/guides/outcomes/cap-agent-spending.md)
-   and [run them on their own hardware](https://github.com/the-vibey-project/vibey/blob/develop/docs/guides/outcomes/run-agents-on-your-own-hardware.md).
-   The [non-profit demo](https://github.com/the-vibey-project/vibey/blob/develop/docs/guides/demos/non-profit.md)
-   walks it through, and says where it stops.
+1. **Open-source developers** who already use Claude Code, Codex or a local model, and might
+   then help build vibey. Start at [Start contributing](#start-contributing).
+2. **Freelancers and freelance clients**, who need fixed-scope delivery and can
+   [cap what agents spend](https://github.com/the-vibey-project/vibey/blob/develop/docs/guides/outcomes/cap-agent-spending.md).
 3. **Universities and academia**, who can study and cite the design: the
    [paper](https://the-vibey-project.github.io/vibey/main/paper/) and
    [how to cite it](#how-do-i-cite-vibey).
 4. **Governments, with their militaries**, who can
    [keep a record that cannot be quietly rewritten](https://github.com/the-vibey-project/vibey/blob/develop/docs/guides/outcomes/keep-a-tamper-evident-record.md)
    and check [what an assessor will ask](https://github.com/the-vibey-project/vibey/blob/develop/docs/guides/outcomes/take-vibey-into-a-regulated-environment.md).
+   The [government demo](https://github.com/the-vibey-project/vibey/blob/develop/docs/guides/demos/government.md) walks it through.
    It is not a certification.
-5. **Freelance clients**, and 6. **industry**: see
-   [who maintains Vibey](#who-maintains-vibey-and-can-i-hire-the-maintainer).
-
-Each audience is meant to have its own demo. Only the non-profit one is written so far.
+5. **Non-profits** and other small mission-driven teams, who can
+   [run agents on their own hardware](https://github.com/the-vibey-project/vibey/blob/develop/docs/guides/outcomes/run-agents-on-your-own-hardware.md).
+   The [non-profit demo](https://github.com/the-vibey-project/vibey/blob/develop/docs/guides/demos/non-profit.md)
+   walks it through, and says where it stops.
+6. **Industry teams**: see [Can a team run it?](#can-a-team-run-it)
 
 ## Try it
 
-You need macOS or Linux, Python 3.12+ and PostgreSQL 14+ (vibey can install PostgreSQL
-for you). The local model is a 13.79 GB download. 24 GB of memory is the minimum for
-running it, and the 24 GB machine it was measured on swapped during design, so more is
-better; a 16 GB Mac cannot run it ([system requirements](https://github.com/the-vibey-project/vibey/blob/develop/docs/reference/system-requirements.md)).
+You need macOS or Linux, and a coding engine: by default the Claude Code CLI, installed and
+logged in. One command sets up the rest, including PostgreSQL and a local model
+([what it installs, and how to skip parts](https://github.com/the-vibey-project/vibey/blob/develop/docs/guides/install.md)):
 
 ```bash
-ollama pull gpt-oss:20b                  # the local model, served by Ollama
-uv tool install vibey-engine             # or: pipx install vibey-engine
-vibey install --postgres                 # only if you need a local PostgreSQL
-
-# The app connects as a role that can only read and append the ledger;
-# the owner's DSN is handed to `vibey migrate` alone, never exported.
-export VIBEY_PG_URL=postgresql://vibey_app:change-me@localhost:5432/vibey
-VIBEY_PG_MIGRATE_URL=postgresql://$USER@localhost:5432/vibey vibey migrate
-
-vibey new my-app --repo ~/src/my-app     # a project, and its first design interview
-vibey doctor --conformance --record      # check the engines and record what passed
-vibey worker --engines gptossloop        # design and build on the local model
-vibey gates                              # in a second terminal: what is waiting for you
+curl -fsSL https://raw.githubusercontent.com/the-vibey-project/vibey/main/scripts/install.sh | sh -s -- --full
 ```
 
-`vibey gates` prints each open question with the exact `vibey answer` command that
-answers it. The [README](https://github.com/the-vibey-project/vibey#readme) has the full
-walkthrough: paid engines, budget caps, database authentication and troubleshooting.
+Then connect the session you already work in:
+
+```bash
+vibey hub start                               # the local service your session talks to
+vibey connect --client claude_code --yes      # or codex, cursor, vscode, gemini_cli, claude_desktop
+```
+
+Set [`projects_root`](https://github.com/the-vibey-project/vibey/blob/develop/docs/guides/say-it-in-one-sentence.md) once, so vibey knows where new
+projects go. Then ask: *use vibey to build me a mobile app for ordering pizza online.*
+
+Spend is uncapped until you set a cap, so set one: `vibey new --max-cycle-dollars 5` does it
+for a project you start from the terminal.
+[Say it in one sentence](https://github.com/the-vibey-project/vibey/blob/develop/docs/guides/say-it-in-one-sentence.md) shows every step, and the
+[README](https://github.com/the-vibey-project/vibey#limits) lists what vibey does not do yet.
 
 ## Start contributing
 
@@ -145,15 +150,16 @@ A first pull request should take an afternoon, not a week. Here is the shortest 
    and [help wanted](https://github.com/the-vibey-project/vibey/issues?q=is%3Aissue+is%3Aopen+label%3A%22help+wanted%22).
    If both lists are empty, the documentation is always open: anything unclear there
    counts as a bug.
-3. **Set up.** The default test suite needs PostgreSQL but no paid accounts and no
-   engine binaries.
+3. **Set up.** Fork the repository, then clone your fork. The default test suite needs
+   PostgreSQL but no paid accounts and no engine binaries.
 
    ```bash
-   git clone https://github.com/the-vibey-project/vibey.git && cd vibey
-   uv sync --extra dev
-   uv run pre-commit install --hook-type pre-commit --hook-type commit-msg --hook-type pre-push
-   uv run vibey-gh install
+   git clone https://github.com/<you>/vibey.git && cd vibey
+   uv run --extra dev vibey-gh setup
    ```
+
+   [Your first hour](https://github.com/the-vibey-project/vibey/blob/develop/CONTRIBUTING.md#your-first-hour)
+   walks it command by command.
 
 4. **Open a pull request against `develop`.** Use a
    [Conventional Commits](https://www.conventionalcommits.org/) subject; the hook adds the
@@ -179,38 +185,52 @@ has every command and gate. Working with a coding agent? Point it at
 
 ## What ships in the packages
 
-`vibey-engine` is the engine and every tool, from one install; `krypton-app` is the apps.
-The source is one monorepo.
+One install, `vibey-engine`, carries the engine and every tool. The source is one repository
+and one Python package.
 
 | Component | Source | What it does |
 | --- | --- | --- |
-| Conductor | [`src/vibey`](https://github.com/the-vibey-project/vibey/tree/develop/src/vibey) | The six-phase machine, queue, ledger, CLI and TUI |
-| Engine runners | [`src/vibey_runners`](https://github.com/the-vibey-project/vibey/tree/develop/src/vibey_runners) | `claudeloop` (Claude Code), `codexloop` (OpenAI Codex), and the local runner as `gptossloop` (GPT-OSS 20B, the default) and `qwenloop` (Qwen, opt-in) |
-| `vibey-gh` | [`src/vibey_tools/gh`](https://github.com/the-vibey-project/vibey/tree/develop/src/vibey_tools/gh) | Provenance, exact-head review, merge train, promotion and release |
-| `vibey-skills` | [`src/vibey_tools/skills`](https://github.com/the-vibey-project/vibey/tree/develop/src/vibey_tools/skills) | A deterministic Claude Code plugin marketplace of evidence-grounded skills |
-| `vibey-bootstrap` | [`src/vibey_tools/bootstrap`](https://github.com/the-vibey-project/vibey/tree/develop/src/vibey_tools/bootstrap) | Optional Azure, telemetry, configuration and messaging foundations |
-| Krypton apps | [`clients`](https://github.com/the-vibey-project/vibey/tree/develop/clients) | The VS Code extension, desktop, mobile and web apps (`krypton-app`) |
+| vibey | [`src/vibey`](https://github.com/the-vibey-project/vibey/tree/develop/src/vibey) | The six-phase machine, queue, ledger, hub, CLI and terminal interface |
+| `claudeloop` | [`src/vibey/domain/claudeloop`](https://github.com/the-vibey-project/vibey/tree/develop/src/vibey/domain/claudeloop) | Runs Claude Code sessions; the default engine |
+| `codexloop` | [`src/vibey/domain/codexloop`](https://github.com/the-vibey-project/vibey/tree/develop/src/vibey/domain/codexloop) | The same design on OpenAI Codex |
+| `gptossloop`, `qwenloop` | [`src/vibey/domain/qwenloop`](https://github.com/the-vibey-project/vibey/tree/develop/src/vibey/domain/qwenloop) | The same design on a local model, GPT-OSS 20B or Qwen; both opt-in |
+| `vibey-gh` | [`docs/gh`](https://github.com/the-vibey-project/vibey/tree/develop/docs/gh) | Provenance, exact-head checks, merge train, promotion and release |
+| `vibey-skills` | [`plugins`](https://github.com/the-vibey-project/vibey/tree/develop/plugins) | A Claude Code plugin marketplace of evidence-grounded skills |
+| `vibey-bootstrap` | [`docs/bootstrap`](https://github.com/the-vibey-project/vibey/tree/develop/docs/bootstrap) | Optional Azure, telemetry, configuration and messaging foundations |
 
 ## Questions people ask
 
-### Is Vibey an AI coding agent?
+### Is vibey an AI coding agent?
 
-No. It conducts them. The agents write the code; Vibey owns the spec interview, the
-queue, the handoffs between engines, the review loop and the record of what happened.
+It is the engineer around one. The coding agents write the code; vibey owns the spec
+interview, the plan, the checks, the repairs, the handoffs between engines, the review and
+the record of what happened.
+
+### Does vibey replace Claude Code or Codex?
+
+No. Your session directs vibey, and vibey builds with the Claude Code CLI or Codex. It adds
+what a single session does not have: a durable queue, a shared ledger, gates that wait for
+you, budget caps and rotation between engines.
 
 ### Does my code leave my machine?
 
-Not with the defaults. The default engine runs on your hardware through Ollama. A paid
-engine joins only once you install its vendor's command-line tool and sign in, and even
-then local engines are tried first. Deployment is opt-in, and consent is asked for again
-rather than assumed.
+With the defaults, yes: the default engine is Claude Code, which sends code to a cloud model.
+To keep every model call on your machine, switch the local engine on and allow only it:
 
-### Which coding agents does it work with?
+```bash
+VIBEY_FEATURE_GPTOSSLOOP=1 vibey worker --provider gptossloop --engines gptossloop
+```
 
-Claude Code and OpenAI Codex, each through its own runner, plus local models on Ollama:
-GPT-OSS 20B by default, and Qwen as an opt-in. Runners for Cursor Agent and Google
-Antigravity existed earlier and were retired, with the reasoning in
-[ADR-0078](https://github.com/the-vibey-project/vibey/blob/develop/docs/architecture/decisions/0078-retire-cursorloop-and-agyloop.md).
+That is not the same as no network: design research still searches the web. The local model
+needs a machine with 24 GB of memory
+([system requirements](https://github.com/the-vibey-project/vibey/blob/develop/docs/reference/system-requirements.md)).
+
+### Which coding agents and editors does it work with?
+
+You can direct it from Claude Code, Claude Desktop, Codex, Cursor, VS Code or Gemini CLI over
+MCP, and from Zed and other Agent Client Protocol editors
+([every client](https://github.com/the-vibey-project/vibey/blob/develop/docs/guides/drive-from-an-llm.md)). It builds with Claude Code by default,
+or with OpenAI Codex, or with a local model on Ollama that you switch on.
 
 ### Can a team run it?
 
@@ -224,8 +244,9 @@ cover it.
 ### What does it cost?
 
 The software is MIT-licensed and free. Local turns cost nothing per token. Paid engines
-bill your own vendor account, and each project carries dollar and turn caps summed from
-the ledger, so a cap that trips parks the work and tells you the command to grant more.
+bill your own vendor account, and each project can carry dollar and turn caps summed from
+the ledger: a cap that trips parks the work and tells you the command to grant more. There is
+no cap until you set one.
 
 ### Why PostgreSQL and not SQLite?
 
@@ -234,7 +255,7 @@ and the ledger is guarded by database roles the application cannot step outside.
 SQLite has neither. The reasoning is in
 [ADR-0002](https://github.com/the-vibey-project/vibey/blob/develop/docs/architecture/decisions/0002-postgres-not-sqlite.md).
 
-### How do I cite Vibey?
+### How do I cite vibey?
 
 Use GitHub's "Cite this repository" on [vibey](https://github.com/the-vibey-project/vibey),
 which reads [CITATION.cff](https://github.com/the-vibey-project/vibey/blob/develop/CITATION.cff).
@@ -246,9 +267,9 @@ Privately, through **Security → Report a vulnerability** on the affected repos
 Never in a public issue. The details are in
 [SECURITY.md](https://github.com/the-vibey-project/vibey/blob/develop/SECURITY.md).
 
-### Who maintains Vibey, and can I hire the maintainer?
+### Who maintains vibey, and can I hire the maintainer?
 
-Vibey is maintained by Adam Matthew Steinberger, an independent AI platform engineer in
+vibey is maintained by Adam Matthew Steinberger, an independent AI platform engineer in
 Greenville, South Carolina, working US-remote. Separately from the project, Adam takes
 fixed-scope contract work in the same territory: AI codebase and security reviews, RAG
 chatbots, LLM cost and policy gateways, Okta and Entra ID governance, and SOC 2 and

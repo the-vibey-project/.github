@@ -27,16 +27,16 @@ Please give a reasonable window to ship a fix before disclosing publicly.
 
 ## Supported versions
 
-Only the latest release of each published package receives security fixes:
-[`vibey-engine`](https://pypi.org/project/vibey-engine/), which carries the engine, the
-`*loop` runners and the `vibey-gh`, `vibey-skills` and `vibey-bootstrap` tools, and
-[`krypton-app`](https://pypi.org/project/krypton-app/), which carries the apps. There
-are no long-term support branches: pin a version when you need reproducibility, and
-upgrade to take a fix.
+Only the latest release of
+[`vibey-engine`](https://pypi.org/project/vibey-engine/) receives security fixes. It
+carries the engine, the `*loop` runners and the `vibey-gh`, `vibey-skills` and
+`vibey-bootstrap` tools. The `krypton-app` package is retired and gets no fixes. There are
+no long-term support branches: pin a version when you need reproducibility, and upgrade to
+take a fix.
 
 ## What is in scope
 
-- The published packages, `vibey-engine` and `krypton-app`, and everything they carry.
+- The published package, `vibey-engine`, and everything it carries.
 - The GitHub Actions workflows these projects render into a repository that adopts
   them, in particular anything reachable from a `pull_request_target` trigger, which
   runs with the base repository's permissions.

@@ -27,7 +27,7 @@ found by people, by search engines and by answer engines, and to turn a newcomer
 into a contributor within an hour. That decision is recorded as vibey ADR-0076
 (proposed); these are the rules it sets for anyone editing the page:
 
-- **The first sentence defines the project.** It says what Vibey is in words an
+- **The first sentence defines the project.** It says what vibey is in words an
   answer engine can quote verbatim. Change it only when the project changes.
 - **Every claim is true today and traceable.** Each proof point links to the ADR,
   test or paper section that establishes it, at `vibey`'s `develop` branch or the
@@ -41,10 +41,10 @@ into a contributor within an hour. That decision is recorded as vibey ADR-0076
 - **Progressive disclosure.** Short paragraphs up top, depth one click down. The
   page links to the README, CONTRIBUTING, the paper and the decision records rather
   than repeating them.
-- **The page is about the project.** Vendors appear only as the engines Vibey
+- **The page is about the project.** Vendors appear only as the engines and editors vibey
   supports, as `vibey` itself describes them, and no private person is named.
 - **One bounded exception: the maintainer.** The last question in *Questions people
-  ask* and the footer may say who maintains Vibey and that the maintainer takes paid,
+  ask* and the footer may say who maintains vibey and that the maintainer takes paid,
   fixed-scope work. Keep it there, below the contributor path, and keep it to links:
   the offers, their evidence and any prices live in the maintainer's
   [`resume`](https://github.com/adammatthewsteinberger/resume) repository, not here. It
@@ -71,7 +71,7 @@ into a contributor within an hour. That decision is recorded as vibey ADR-0076
 - **`.github/workflows/*` are generated.** They are rendered by the `vibey-gh`
   command shipped in the `vibey-engine` package, from templates in
   [`vibey`](https://github.com/the-vibey-project/vibey) under
-  `src/vibey_tools/gh`. Editing a rendered workflow here is reverted by the next
+  `src/vibey/infrastructure/gh/templates`. Editing a rendered workflow here is reverted by the next
   install and reported as drift by CI. Change the template in `vibey`.
 
 ## Before you push
