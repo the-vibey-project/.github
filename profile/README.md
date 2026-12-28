@@ -32,9 +32,15 @@ default. macOS also needs Homebrew.
 
    The [install guide](https://github.com/the-vibey-project/vibey/blob/develop/docs/guides/install.md)
    says what it installs and how to skip parts.
-2. **Say where projects live.** Set
-   [`projects_root`](https://github.com/the-vibey-project/vibey/blob/develop/docs/guides/say-it-in-one-sentence.md)
-   once.
+2. **Say where projects live.** Add these lines to your own `vibey.toml`, or create it:
+
+   ```toml
+   [hub]
+   projects_root = "~/vibey-projects"
+   ```
+
+   On macOS the file is `~/Library/Application Support/vibey/vibey.toml`. On Linux it is
+   `~/.config/vibey/vibey.toml`.
 3. **Connect your session.** The hub is the local service that your session talks to:
 
    ```bash
@@ -46,12 +52,16 @@ default. macOS also needs Homebrew.
 4. **Ask.** Type: *use vibey to build me a mobile app for ordering pizza online.*
 
 > [!WARNING]
-> There is no spending cap until you set one. For a project you start from the terminal, use
-> `vibey new --max-cycle-dollars 5`.
+> There is no spending cap until you set one. Set it before you accept the design, because building
+> starts after that. Run `vibey projects` to get the project's ID, then
+> `vibey budget set PROJECT_ID --max-cycle-dollars 5`
+> ([how the cap works](https://github.com/the-vibey-project/vibey/blob/develop/docs/guides/outcomes/cap-agent-spending.md)).
 
 [Say it in one sentence](https://github.com/the-vibey-project/vibey/blob/develop/docs/guides/say-it-in-one-sentence.md)
-shows every step. The [README](https://github.com/the-vibey-project/vibey#limits) lists what vibey does
-not do yet.
+shows every step.
+
+**Know this first:** the full pipeline ran live on an earlier set of engines, and that run has not been
+repeated on today's. The README lists [every limit](https://github.com/the-vibey-project/vibey#limits).
 
 ## How does it work?
 
@@ -68,12 +78,14 @@ Finished work lands on an integration branch. vibey does not merge it into your 
 
 ## Why trust it with your repository?
 
+Each claim links to its proof. An ADR is a record of one design decision.
+
 **Nothing is built until "done" is written down.** You accept a specification with criteria that can be
 tested. Commands then judge each piece, because an agent saying it is finished is not enough.
 ([phase protocols](https://github.com/the-vibey-project/vibey/blob/develop/docs/plans/phase-protocols.md),
 [the verify step](https://github.com/the-vibey-project/vibey/blob/develop/src/vibey/application/engine/services/build_verify_handler.py))
 
-**A crash or an empty credit balance loses nothing.** Work lives in a PostgreSQL record called the
+**Work survives a crash or an empty credit balance.** It lives in a PostgreSQL record called the
 ledger, outside any vendor's chat. Before another engine takes over, a check confirms that no open
 question, decision, assumption or finding was dropped. That check is plain code and calls no model.
 ([ADR-0004](https://github.com/the-vibey-project/vibey/blob/develop/docs/architecture/decisions/0004-no-loss-gate-on-handoff.md),
@@ -149,7 +161,7 @@ another engine when one runs out.
 ### Does my code leave my machine?
 
 With the defaults, yes, because Claude Code sends code to a cloud model. To keep every model call on your
-machine, switch the local engine on and allow only that one:
+machine, switch on the local engine, `gptossloop`, and allow only that one:
 
 ```bash
 VIBEY_FEATURE_GPTOSSLOOP=1 vibey worker \
@@ -218,8 +230,8 @@ US-remote. Separately from the project, Adam takes fixed-scope contracts:
 
 [SERVICES.md](https://github.com/adammatthewsteinberger/resume/blob/develop/SERVICES.md) describes each one and
 the work behind it. A contract starts with a
-[written intake](https://github.com/adammatthewsteinberger/resume/blob/develop/freelance/intake.md) in place of a
-discovery call. The scope and an acceptance checklist are agreed in writing before work begins.
+[written intake](https://github.com/adammatthewsteinberger/resume/blob/develop/freelance/intake.md). Calls are
+welcome but never required. The scope and an acceptance checklist are agreed in writing before work begins.
 
 Paid work never buys a place in the project's roadmap or review queue. The same gates review every
 contribution, whoever sends it.
