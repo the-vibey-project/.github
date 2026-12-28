@@ -23,9 +23,9 @@ descriptions go stale. Verify against the repository, not against memory.
 ## The organisation profile
 
 `profile/README.md` is the organisation's front door, and it is written to be
-found by people, by search engines and by answer engines, and to turn a newcomer
-into a contributor within an hour. That decision is recorded as vibey ADR-0076
-(proposed); these are the rules it sets for anyone editing the page:
+found by people, by search engines and by answer engines, and to get a newcomer to
+try vibey. Contributing stays one plain link: the page does not recruit. Vibey
+ADR-0076 (proposed) records the page's other rules for anyone editing it:
 
 - **The first sentence defines the project.** It says what vibey is in words an
   answer engine can quote verbatim. Change it only when the project changes.
@@ -45,12 +45,12 @@ into a contributor within an hour. That decision is recorded as vibey ADR-0076
   supports, as `vibey` itself describes them, and no private person is named.
 - **One bounded exception: the maintainer.** The last question in *Questions people
   ask* and the footer may say who maintains vibey and that the maintainer takes paid,
-  fixed-scope work. Keep it there, below the contributor path, and keep it to links:
+  fixed-scope work. Keep it there, below *Try it*, and keep it to links:
   the offers, their evidence and any prices live in the maintainer's
   [`resume`](https://github.com/adammatthewsteinberger/resume) repository, not here. It
   may not name clients, quote testimonials or add figures this page cannot trace, and it
   must say that paid work buys no place in the project's review queue. The order the
-  page serves is contributors first, people hiring for contract work second, and
+  page serves is people trying vibey first, people hiring for contract work second, and
   employers third.
 
 ## The rules that do apply
