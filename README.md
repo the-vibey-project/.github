@@ -1,55 +1,45 @@
 # `.github`: the organisation's shared defaults
 
-This repository holds the files GitHub reads at the **organisation** level for
-[the-vibey-project](https://github.com/the-vibey-project). It is not a product: the
-product is [`vibey`](https://github.com/the-vibey-project/vibey), and if you came here
-to use or contribute to it, start with
-[the organisation profile](https://github.com/the-vibey-project) or
-[vibey's CONTRIBUTING.md](https://github.com/the-vibey-project/vibey/blob/develop/CONTRIBUTING.md).
+These are the files GitHub shows for [the-vibey-project](https://github.com/the-vibey-project) as a whole.
 
-## What lives here
+**Looking for the software?** It is [vibey](https://github.com/the-vibey-project/vibey). The
+[organisation page](https://github.com/the-vibey-project) explains what it does and how to try it.
 
-| Path | What GitHub does with it |
-| --- | --- |
-| `profile/README.md` | Renders it as the organisation's landing page at [github.com/the-vibey-project](https://github.com/the-vibey-project) |
-| `CODE_OF_CONDUCT.md` | The default code of conduct for any repository here that does not define its own |
-| `CONTRIBUTING.md` | The default contributing guide, linked from new issues and pull requests |
-| `SECURITY.md` | The default security policy, shown on each repository's **Security** tab |
-| `SUPPORT.md` | The default support routing, linked from the issue chooser |
-| `.github/ISSUE_TEMPLATE/` | The default issue forms and chooser |
-| `.github/PULL_REQUEST_TEMPLATE.md` | The default pull-request template |
+## What each file does
 
-**A repository's own file always wins.** These are fallbacks, not overrides. `vibey`
-ships its own copy of every one of them, so what applies here in practice is this
-repository itself, and any repository the organisation adds later. Put something here
-only when it is true of *every* repository in the organisation.
+- **`profile/README.md`** is the organisation's landing page.
+- **`CODE_OF_CONDUCT.md`** is the default code of conduct.
+- **`CONTRIBUTING.md`** is the default contributing guide. New issues and pull requests link to it.
+- **`SECURITY.md`** is the default security policy, shown on each repository's **Security** tab.
+- **`SUPPORT.md`** is the default help page. The issue chooser links to it.
+- **`.github/ISSUE_TEMPLATE/`** holds the default issue forms and the chooser.
+- **`.github/PULL_REQUEST_TEMPLATE.md`** is the default pull request template.
 
-## Changing something here
+**A repository's own file always wins.** These files are only used where a repository has none. `vibey` has its
+own copy of every one, so today they cover this repository and any that the organisation adds later. Put
+something here only when it is true of every repository in the organisation.
 
-Most changes are to `profile/README.md`, and [AGENTS.md](AGENTS.md) says what that page
-is for and how claims on it are checked. The short version: write for someone who has
-never heard of these projects, and trace every claim to the `vibey` repository or its
-published docs.
+## Change something here
 
-The same provenance rules as the rest of the family apply, installed by `vibey-gh`
-from [`vibey`](https://github.com/the-vibey-project/vibey/tree/develop/docs/gh):
+Most changes are to `profile/README.md`. Write for someone who has never heard of these projects, and trace
+every claim to the `vibey` repository or its published docs. [AGENTS.md](AGENTS.md) has the full rules.
 
-- Every commit carries a Conventional Commits subject and a `Made-With` trailer. The
-  `commit-msg` hook adds the trailer; `conventional-commits.yml` and `provenance.yml`
-  enforce both server-side.
-- Work lands on `develop` and is promoted to `main`. Nothing is committed to `main`
-  directly. Promotion is a rebase merge (`vibey-gh promote`), so run `vibey-gh realign`
-  afterwards to put `develop` back on `main`'s history.
+1. **Set up your clone.** The package carries `vibey-gh`, so install the version that the workflows pin:
 
-After cloning:
+   ```bash
+   pip install vibey-engine
+   vibey-gh install   # adds the hooks and the managed workflows
+   vibey-gh check     # checks both
+   ```
 
-```bash
-pip install vibey-engine   # carries vibey-gh; match the version the workflows pin
-vibey-gh install           # installs the hooks and re-renders the managed workflows
-vibey-gh check             # verifies both halves of the provenance rule
-```
+2. **Commit.** Use a Conventional Commits subject. The `commit-msg` hook adds the `Made-With` line that says how
+   the commit was made. `conventional-commits.yml` and `provenance.yml` check both on GitHub.
+3. **Open a pull request into `develop`.** Nothing is committed to `main` directly.
 
-`vibey-gh install` is idempotent and is the only supported way to change the managed
-workflows. To change what they do, edit the template in
-[`vibey/src/vibey/infrastructure/gh/templates`](https://github.com/the-vibey-project/vibey/tree/develop/src/vibey/infrastructure/gh/templates),
-not the rendered file here.
+**To release,** promote `develop` to `main` with a rebase merge (`vibey-gh promote`). Then run
+`vibey-gh realign`, which puts `develop` back on `main`'s history.
+
+**Do not edit the managed workflows here.** `vibey-gh install` writes them, and you can run it again safely. To
+change what they do, edit their template in
+[vibey](https://github.com/the-vibey-project/vibey/tree/develop/src/vibey/infrastructure/gh/templates).
+The [vibey-gh guide](https://github.com/the-vibey-project/vibey/tree/develop/docs/gh) explains the rules.
