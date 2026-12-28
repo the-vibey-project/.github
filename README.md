@@ -32,7 +32,7 @@ never heard of these projects, and trace every claim to the `vibey` repository o
 published docs.
 
 The same provenance rules as the rest of the family apply, installed by `vibey-gh`
-from [`vibey`](https://github.com/the-vibey-project/vibey/tree/develop/src/vibey_tools/gh):
+from [`vibey`](https://github.com/the-vibey-project/vibey/tree/develop/docs/gh):
 
 - Every commit carries a Conventional Commits subject and a `Made-With` trailer. The
   `commit-msg` hook adds the trailer; `conventional-commits.yml` and `provenance.yml`
@@ -51,5 +51,5 @@ vibey-gh check             # verifies both halves of the provenance rule
 
 `vibey-gh install` is idempotent and is the only supported way to change the managed
 workflows. To change what they do, edit the template in
-[`vibey/src/vibey_tools/gh`](https://github.com/the-vibey-project/vibey/tree/develop/src/vibey_tools/gh),
+[`vibey/src/vibey/infrastructure/gh/templates`](https://github.com/the-vibey-project/vibey/tree/develop/src/vibey/infrastructure/gh/templates),
 not the rendered file here.
